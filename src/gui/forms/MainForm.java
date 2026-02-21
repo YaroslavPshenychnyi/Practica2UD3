@@ -13,6 +13,7 @@ public class MainForm {
     private JPanel settingsPanel;
     private JPanel settingsContainer;
     private JPanel productsContainer;
+    private JPanel pedidosContainer;
 
     private JFrame window;
 
@@ -25,6 +26,10 @@ public class MainForm {
 
     public JPanel getSuppliersContainer() {
         return suppliersContainer;
+    }
+
+    public JPanel getPedidosContainer() {
+        return pedidosContainer;
     }
 
     public JPanel getClientsContainer() {
