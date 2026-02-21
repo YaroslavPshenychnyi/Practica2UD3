@@ -1,146 +1,138 @@
 package src.gui.controllers;
 
+import org.hibernate.Session;
+import src.app.Producto;
+import src.app.Proveedor;
 import src.gui.Application;
 import src.gui.Controller;
 import src.gui.WrappedModel;
 import src.gui.WrappedView;
 import src.gui.forms.ProductoForm;
 
-import javax.swing.event.TableModelEvent;
-import javax.swing.event.TableModelListener;
-import javax.swing.table.DefaultTableModel;
-import javax.swing.table.TableModel;
-import java.sql.SQLException;
-import java.time.LocalDate;
-import java.util.ArrayList;
+import javax.swing.*;
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.function.Function;
 
 public class ProductoController
         extends Controller<WrappedModel<Application>, WrappedView<ProductoForm>> {
 
-    public ProductoController(MainController parent, WrappedModel<Application> model) {
+    private DefaultListModel<Producto> listModel = new DefaultListModel<>();
+
+    public ProductoController(Controller<?, ?> parent,
+                              WrappedModel<Application> model) {
         super(parent, model, new WrappedView<>(new ProductoForm()));
-        loadTable();
+
+        initController();
+        loadProveedores();
+        loadProductos();
     }
 
-    public void loadTable() {
-        DefaultTableModel tableModel =
-                (DefaultTableModel) getView().get().getTable().getModel();
-        tableModel.setRowCount(0);
+    private void loadProveedores() {
 
-        if(getModel().get() == null) return;
-        try {
-            ArrayList<DevOpsTool> tools = getModel().get().getAllDevOpsTools();
-            if (tools != null) {
-                for (DevOpsTool d : tools) {
-                    Object[] row = new Object[]{
-                            d.getId(),
-                            d.getProductName(),
-                            d.getDeveloper(),
-                            d.getLaunchDate(),
-                            d.getLicence(),
-                            d.getSizeMB(),
-                            d.getDescription(),
-                            d.getCategoria(),
-                            d.isCloudBased(),
-                            d.getProveedorId()
-                    };
-                    tableModel.addRow(row);
-                }
-            }
-        } catch (SQLException e) {
-            e.printStackTrace();
+        ProductoForm form = getView().get();
+        form.getProveedorBox().removeAllItems();
+
+        List<Proveedor> proveedores =
+                Application.getInstance().executeInTransaction((Function<Session, List<Proveedor>>) session ->
+                        session.createQuery("from Proveedor", Proveedor.class)
+                                .list()
+                );
+
+        for (Proveedor p : proveedores) {
+            form.getProveedorBox().addItem(p);
         }
     }
 
+    private void loadProductos() {
+
+        ProductoForm form = getView().get();
+        listModel.clear();
+
+        List<Producto> productos =
+                Application.getInstance().executeInTransaction((Function<Session, List<Producto>>) session ->
+                        session.createQuery("from Producto", Producto.class)
+                                .list()
+                );
+
+        for (Producto p : productos) {
+            listModel.addElement(p);
+        }
+
+        form.getList().setModel(listModel);
+    }
+
     public void initController() {
-        getView().get().getCreateButton().addActionListener(e -> {
-            if(getModel().get() == null) return;
-            DevOpsTool d = new DevOpsTool(
-                    getView().get().getNameField().getText(),
-                    getView().get().getDeveloperField().getText(),
-                    getView().get().getDatePicker().getDate(),
-                    getView().get().getLicenceField().getText(),
-                    Double.parseDouble(getView().get().getSizeField().getText()),
-                    getView().get().getDescField().getText(),
-                    getView().get().getCategoryBox().getSelectedItem().toString(),
-                    getView().get().getCloudBasedBox().isSelected(),
-                    (int) getView().get().getProveedorID().getValue()
-            );
 
-            try {
-                getModel().get().addDevOpsTool(d);
-            } catch (SQLException ex) {
-                ex.printStackTrace();
+        ProductoForm form = getView().get();
+
+        form.getCreateButton().addActionListener(e -> {
+
+            String name = form.getNameField().getText();
+            String developer = form.getDeveloperField().getText();
+            String type = form.getTypeBox().getSelectedItem().toString();
+            Double price = Double.parseDouble(form.getPriceField().getText());
+            Proveedor proveedor =
+                    (Proveedor) form.getProveedorBox().getSelectedItem();
+
+            if (proveedor == null) {
+                JOptionPane.showMessageDialog(form.getMainPanel(),
+                        "Select proveedor",
+                        "Warning",
+                        JOptionPane.WARNING_MESSAGE);
+                return;
             }
-            loadTable();
+
+            Producto producto = new Producto();
+            producto.setProductName(name);
+            producto.setDeveloper(developer);
+            producto.setProductType(type);
+            producto.setPrice(BigDecimal.valueOf(price));
+            producto.setProveedor(proveedor);
+
+            Application.getInstance().executeInTransaction(session -> {
+                session.persist(producto);
+                return null;
+            });
+
+            loadProductos();
+            clearForm();
         });
 
-        getView().get().getDeleteButton().addActionListener(e -> {
-            if(getModel().get() == null) return;
-            int row = getView().get().getTable().getSelectedRow();
-            if (row >= 0) {
-                int id = (int) getView().get().getTable().getValueAt(row, 0);
-                try {
-                    getModel().get().deleteDevOpsTool(id);
-                } catch (SQLException ex) {
-                    ex.printStackTrace();
+        form.getDeleteButton().addActionListener(e -> {
+
+            Producto selected = form.getList().getSelectedValue();
+
+            if (selected == null) {
+                JOptionPane.showMessageDialog(form.getMainPanel(),
+                        "Select product to delete",
+                        "Warning",
+                        JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+
+            Application.getInstance().executeInTransaction(session -> {
+
+                Producto managed =
+                        session.get(Producto.class, selected.getId());
+
+                if (managed != null) {
+                    session.remove(managed);
                 }
-                loadTable();
-            }
+
+                return null;
+            });
+
+            loadProductos();
         });
+    }
 
-        TableModel model = getView().get().getTable().getModel();
-        model.addTableModelListener(new TableModelListener() {
-            @Override
-            public void tableChanged(TableModelEvent e) {
-                if (getModel().get() == null) return;
-                if (e.getType() != TableModelEvent.UPDATE) return;
-
-                int row = e.getFirstRow();
-                int column = e.getColumn();
-
-                if (row < 0 || column < 0) return;
-
-                int id = (int) model.getValueAt(row, 0);
-                try {
-                    DevOpsTool tool = getModel().get().getDevOpsToolById(id);
-
-                    Object value = model.getValueAt(row, column);
-                    switch (column) {
-                        case 1:
-                            tool.setProductName((String) value);
-                            break;
-                        case 2:
-                            tool.setDeveloper((String) value);
-                            break;
-                        case 3:
-                            tool.setLaunchDate(LocalDate.parse(value.toString()));
-                            break;
-                        case 4:
-                            tool.setLicence((String) value);
-                            break;
-                        case 5:
-                            tool.setSizeMB(Double.parseDouble(value.toString()));
-                            break;
-                        case 6:
-                            tool.setDescription((String) value);
-                            break;
-                        case 7:
-                            tool.setCategoria((String) value);
-                            break;
-                        case 8:
-                            tool.setCloudBased(Boolean.parseBoolean(value.toString()));
-                            break;
-                        case 9:
-                            tool.setProveedorId(Integer.parseInt(value.toString()));
-                            break;
-                    }
-
-                    getModel().get().updateDevOpsTool(tool);
-                } catch (SQLException ex) {
-                    ex.printStackTrace();
-                }
-            }
-        });
+    private void clearForm() {
+        ProductoForm form = getView().get();
+        form.getNameField().setText("");
+        form.getDeveloperField().setText("");
+        form.getPriceField().setText("");
+        form.getTypeBox().setSelectedIndex(0);
+        form.getProveedorBox().setSelectedIndex(-1);
     }
 }

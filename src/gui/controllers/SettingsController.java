@@ -1,54 +1,79 @@
 package src.gui.controllers;
 
-import src.util.Settings;
+import javax.swing.*;
+import java.awt.*;
+
 import src.gui.Application;
 import src.gui.Controller;
 import src.gui.WrappedModel;
 import src.gui.WrappedView;
 import src.gui.forms.SettingsForm;
 
-import javax.swing.*;
-import java.sql.SQLException;
-
+/**
+ * Контроллер для управления подключением/отключением от БД.
+ * Не использует дополнительные классы.
+ */
 public class SettingsController extends Controller<WrappedModel<Application>, WrappedView<SettingsForm>> {
 
     public SettingsController(Controller<?, ?> parent, WrappedModel<Application> model) {
         super(parent, model, new WrappedView<>(new SettingsForm()));
+        initController();
     }
 
     public void initController() {
         SettingsForm view = getView().get();
 
-        view.getSavePropertiesButton().addActionListener(e -> {
-            Settings.saveProperties(
-                    view.getIp().getText().trim(),
-                    view.getPort().getText().trim(),
-                    view.getDBName().getText().trim(),
-                    view.getUsername().getText().trim(),
-                    view.getPassword().getText().trim()
-            );
+        updateStatusLabel(view);
 
-            JOptionPane.showMessageDialog(
-                    view.getMainPanel(),
-                    "Settings saved successfully"
-            );
+        view.getConnectButton().addActionListener(e -> {
+            try {
+                Application app = Application.getInstance();
+                app.connect();
+                updateStatusLabel(view);
+                JOptionPane.showMessageDialog(view.getMainPanel(),
+                        "Connected to database",
+                        "Info",
+                        JOptionPane.INFORMATION_MESSAGE);
+            } catch (Exception ex) {
+                ex.printStackTrace();
+                JOptionPane.showMessageDialog(view.getMainPanel(),
+                        "Connection failed:\n" + ex.getMessage(),
+                        "Error",
+                        JOptionPane.ERROR_MESSAGE);
+            }
         });
 
-        view.getRefreshDatabaseButton().addActionListener(e -> {
-
+        view.getDisconnectButton().addActionListener(e -> {
+            try {
+                Application app = Application.getInstance();
+                app.disconnect();
+                updateStatusLabel(view);
+                JOptionPane.showMessageDialog(view.getMainPanel(),
+                        "Disconnected from database",
+                        "Info",
+                        JOptionPane.INFORMATION_MESSAGE);
+            } catch (Exception ex) {
+                ex.printStackTrace();
+                JOptionPane.showMessageDialog(view.getMainPanel(),
+                        "Disconnect failed:\n" + ex.getMessage(),
+                        "Error",
+                        JOptionPane.ERROR_MESSAGE);
+            }
         });
+    }
 
-        view.getCreateDatabaseButton().addActionListener(e -> {
+    private void updateStatusLabel(SettingsForm view) {
+        boolean connected = Application.getInstance().isConnected();
+        JLabel label = view.getConnectionStatusLabel();
 
-        });
+        if (label == null) return;
 
-        view.getDeleteDatabaseButton().addActionListener(e -> {
-        });
-
-        view.getIp().setText(Settings.getIp());
-        view.getPort().setText(Settings.getPort());
-        view.getDBName().setText(Settings.getDbname());
-        view.getUsername().setText(Settings.getUser());
-        view.getPassword().setText(Settings.getPassword());
+        if (connected) {
+            label.setText("Connected");
+            label.setForeground(new Color(0, 128, 0));
+        } else {
+            label.setText("Disconnected");
+            label.setForeground(Color.RED);
+        }
     }
 }
