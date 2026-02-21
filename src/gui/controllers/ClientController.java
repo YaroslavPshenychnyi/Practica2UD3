@@ -23,6 +23,10 @@ public class ClientController
                             WrappedModel<Application> model) {
         super(parent, model, new WrappedView<>(new ClientForm()));
         initController();
+
+        if (!Application.getInstance().isConnected()) {
+            return;
+        }
         loadTable();
     }
 
@@ -73,6 +77,8 @@ public class ClientController
             });
 
             loadTable();
+            MainController parent = (MainController) getParent();
+            parent.refreshTables();
         });
 
         // DELETE
@@ -99,6 +105,8 @@ public class ClientController
             });
 
             loadTable();
+            MainController parent = (MainController) getParent();
+            parent.refreshTables();
         });
 
         TableModel model = form.getTable().getModel();
@@ -145,6 +153,8 @@ public class ClientController
                     session.merge(cliente);
                     return null;
                 });
+                MainController parent = (MainController) getParent();
+                parent.refreshTables();
             }
         });
     }

@@ -3,7 +3,8 @@ package src.app;
 import javax.persistence.*;
 import java.math.BigDecimal;
 
-@Embeddable
+@Entity
+@Table(name = "linea_pedido")
 public class LineaPedido {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

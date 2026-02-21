@@ -43,8 +43,8 @@ public class MainForm {
         return tabbedPane;
     }
 
-    public JPanel getProductsPanel() {
-        return productsPanel;
+    public JPanel getProductsContainer() {
+        return productsContainer;
     }
 
     public JPanel getClientsPanel() {

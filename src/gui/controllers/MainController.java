@@ -11,10 +11,10 @@ import java.awt.event.WindowListener;
 import java.sql.SQLException;
 
 public class MainController extends Controller<WrappedModel<Application>, WrappedView<MainForm>> implements WindowListener {
-    private ProductoController dc;
     private ClientController cc;
     private ProductoController pc;
     private SettingsController scp;
+    private ProveedorController prc;
 
     public MainController(){
         super(null, new WrappedModel<Application>(Application.getInstance()),
@@ -25,29 +25,29 @@ public class MainController extends Controller<WrappedModel<Application>, Wrappe
     public void initController() {
         MainForm view = getView().get();
 
-        dc = new ProductoController(this, getModel());
         cc = new ClientController(this, getModel());
         pc = new ProductoController(this, getModel());
         scp = new SettingsController(this, getModel());
+        prc = new ProveedorController(this, getModel());
 
-        dc.initController();
-        cc.initController();
-        scp.initController();
-
-        view.getSuppliersContainer().add(pc.getView().get().getMainPanel(), BorderLayout.CENTER);
+        view.getSuppliersContainer().add(prc.getView().get().getMainPanel(), BorderLayout.CENTER);
         view.getClientsContainer().add(cc.getView().get().getMainPanel(), BorderLayout.CENTER);
+        view.getProductsContainer().add(pc.getView().get().getMainPanel(), BorderLayout.CENTER);
         view.getSettingsContainer().add(scp.getView().get().getMainPanel(), BorderLayout.CENTER);
 
-        addChild(dc);
         addChild(cc);
+        addChild(pc);
         addChild(scp);
+        addChild(prc);
 
         view.getWindow().setVisible(true);
     }
 
     public void refreshTables() {
-        dc.loadTable();
         cc.loadTable();
+        pc.loadProductos();
+        pc.loadProveedores();
+        prc.loadProveedores();
     }
 
     @Override

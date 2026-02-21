@@ -20,8 +20,7 @@ public class Pedido {
     @JoinColumn(name = "cliente_id", nullable = false)
     private Cliente cliente;
 
-    @ElementCollection
-    @CollectionTable(name = "linea_pedido", joinColumns = @JoinColumn(name = "pedido_id"))
+    @OneToMany(mappedBy = "pedido", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<LineaPedido> lineas = new ArrayList<>();
 
     public Integer getId() {

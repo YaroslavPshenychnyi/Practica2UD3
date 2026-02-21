@@ -24,11 +24,14 @@ public class ProductoController
         super(parent, model, new WrappedView<>(new ProductoForm()));
 
         initController();
+        if (!Application.getInstance().isConnected()) {
+            return;
+        }
         loadProveedores();
         loadProductos();
     }
 
-    private void loadProveedores() {
+    public void loadProveedores() {
 
         ProductoForm form = getView().get();
         form.getProveedorBox().removeAllItems();
@@ -44,7 +47,7 @@ public class ProductoController
         }
     }
 
-    private void loadProductos() {
+    public void loadProductos() {
 
         ProductoForm form = getView().get();
         listModel.clear();
@@ -97,6 +100,8 @@ public class ProductoController
 
             loadProductos();
             clearForm();
+            MainController parent = (MainController) getParent();
+            parent.refreshTables();
         });
 
         form.getDeleteButton().addActionListener(e -> {
@@ -124,6 +129,8 @@ public class ProductoController
             });
 
             loadProductos();
+            MainController parent = (MainController) getParent();
+            parent.refreshTables();
         });
     }
 

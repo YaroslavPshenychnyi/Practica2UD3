@@ -34,6 +34,8 @@ public class SettingsController extends Controller<WrappedModel<Application>, Wr
                         "Connected to database",
                         "Info",
                         JOptionPane.INFORMATION_MESSAGE);
+                MainController parent = (MainController) getParent();
+                parent.refreshTables();
             } catch (Exception ex) {
                 ex.printStackTrace();
                 JOptionPane.showMessageDialog(view.getMainPanel(),

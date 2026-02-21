@@ -40,7 +40,6 @@ public class Application {
             Configuration configuration = new Configuration();
             configuration.configure("hibernate.cfg.xml");
 
-            //Зарегистрируйте здесь свои entity-классы (если нужно)
             configuration.addAnnotatedClass(Cliente.class);
             configuration.addAnnotatedClass(Producto.class);
             configuration.addAnnotatedClass(Proveedor.class);

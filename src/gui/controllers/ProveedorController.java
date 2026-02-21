@@ -10,6 +10,8 @@ import src.gui.WrappedView;
 import src.gui.forms.ProveedorForm;
 
 import javax.swing.*;
+import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.function.Function;
 
@@ -24,11 +26,14 @@ public class ProveedorController
         super(parent, model, new WrappedView<>(new ProveedorForm()));
 
         initController();
+        if (!Application.getInstance().isConnected()) {
+            return;
+        }
         loadProveedores();
     }
 
 
-    private void loadProveedores() {
+    public void loadProveedores() {
 
         proveedorModel.clear();
 
@@ -45,19 +50,19 @@ public class ProveedorController
         getView().get().getProveedorList().setModel(proveedorModel);
     }
 
-    private void loadProductos(Proveedor proveedor) {
+    public void loadProductos(Proveedor proveedor) {
 
         productoModel.clear();
 
         if (proveedor == null) return;
 
-        List<Producto> productos =
-                (List<Producto>) Application.getInstance().executeInTransaction(session -> {
+        Collection<Producto> productos =
+                Application.getInstance().executeInTransaction(session -> {
 
                     Proveedor managed =
                             session.get(Proveedor.class, proveedor.getId());
 
-                    return managed.getProductos();
+                    return new ArrayList<>(managed.getProductos());
                 });
 
         for (Producto p : productos) {
@@ -88,6 +93,8 @@ public class ProveedorController
 
             loadProveedores();
             clearForm();
+            MainController parent = (MainController) getParent();
+            parent.refreshTables();
         });
 
         form.getDeleteButton().addActionListener(e -> {
@@ -117,6 +124,8 @@ public class ProveedorController
 
             loadProveedores();
             productoModel.clear();
+            MainController parent = (MainController) getParent();
+            parent.refreshTables();
         });
 
         form.getProveedorList().addListSelectionListener(e -> {
@@ -156,6 +165,8 @@ public class ProveedorController
                     (Proveedor) form.getProveedorList().getSelectedValue();
 
             loadProductos(proveedor);
+            MainController parent = (MainController) getParent();
+            parent.refreshTables();
         });
     }
 
