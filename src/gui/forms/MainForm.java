@@ -21,7 +21,7 @@ public class MainForm {
         window = new JFrame();
         window.setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
         window.add(mainPanel);
-        window.setSize(800, 600);
+        window.setSize(1200, 600);
     }
 
     public JPanel getSuppliersContainer() {

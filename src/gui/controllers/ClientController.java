@@ -60,6 +60,14 @@ public class ClientController
         });
 
         form.getCreateButton().addActionListener(e -> {
+            if (!Application.getInstance().isConnected()) {
+                JOptionPane.showMessageDialog(form.getMainPanel(),
+                        "Connect to database first",
+                        "Warning",
+                        JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+
             String nombre = form.getNombre().getText();
             String email = form.getEmail().getText();
             String tipo = (String) form.getTipo().getSelectedItem();
@@ -83,6 +91,13 @@ public class ClientController
         });
 
         form.getDeleteButton().addActionListener(e -> {
+            if (!Application.getInstance().isConnected()) {
+                JOptionPane.showMessageDialog(form.getMainPanel(),
+                        "Connect to database first",
+                        "Warning",
+                        JOptionPane.WARNING_MESSAGE);
+                return;
+            }
             Cliente selected = (Cliente) form.getListClientes().getSelectedValue();
             if (selected == null) {
                 JOptionPane.showMessageDialog(form.getMainPanel(),
@@ -105,6 +120,13 @@ public class ClientController
         });
 
         form.getUpdateButton().addActionListener(e -> {
+            if (!Application.getInstance().isConnected()) {
+                JOptionPane.showMessageDialog(form.getMainPanel(),
+                        "Connect to database first",
+                        "Warning",
+                        JOptionPane.WARNING_MESSAGE);
+                return;
+            }
             Cliente selected = (Cliente) form.getListClientes().getSelectedValue();
             if (selected == null) {
                 JOptionPane.showMessageDialog(form.getMainPanel(),
@@ -137,12 +159,17 @@ public class ClientController
         });
     }
 
-    private void clearForm() {
+    public void clearForm() {
         ClientForm form = getView().get();
         form.getNombre().setText("");
         form.getEmail().setText("");
         form.getTipo().setSelectedIndex(0);
         form.getActivo().setSelected(false);
         form.getListClientes().clearSelection();
+    }
+
+    public void clearAll() {
+        clearForm();
+        listModel.clear();
     }
 }

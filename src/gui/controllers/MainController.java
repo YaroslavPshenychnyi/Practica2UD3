@@ -55,6 +55,13 @@ public class MainController extends Controller<WrappedModel<Application>, Wrappe
         pedidoController.loadInitialData();
     }
 
+    public void clearAll(){
+        cc.clearAll();
+        pc.clearAll();
+        prc.clearAll();
+        pedidoController.clearAll();
+    }
+
     @Override
     public void windowOpened(WindowEvent e) {
 

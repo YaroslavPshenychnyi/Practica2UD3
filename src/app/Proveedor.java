@@ -19,7 +19,7 @@ public class Proveedor {
     @Column(name = "email", length = 100)
     private String email;
 
-    @OneToMany(mappedBy = "proveedor", fetch = FetchType.EAGER)
+    @OneToMany(mappedBy = "proveedor", fetch = FetchType.EAGER, cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<Producto> productos = new LinkedHashSet<>();
 
     public Integer getId() {

@@ -9,10 +9,7 @@ import src.gui.WrappedModel;
 import src.gui.WrappedView;
 import src.gui.forms.SettingsForm;
 
-/**
- * Контроллер для управления подключением/отключением от БД.
- * Не использует дополнительные классы.
- */
+
 public class SettingsController extends Controller<WrappedModel<Application>, WrappedView<SettingsForm>> {
 
     public SettingsController(Controller<?, ?> parent, WrappedModel<Application> model) {
@@ -50,6 +47,8 @@ public class SettingsController extends Controller<WrappedModel<Application>, Wr
                 Application app = Application.getInstance();
                 app.disconnect();
                 updateStatusLabel(view);
+                MainController parent = (MainController) getParent();
+                parent.clearAll();
                 JOptionPane.showMessageDialog(view.getMainPanel(),
                         "Disconnected from database",
                         "Info",

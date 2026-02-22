@@ -11,6 +11,7 @@ import src.gui.PedidoView;
 import src.gui.WrappedModel;
 
 import javax.swing.*;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
 
@@ -78,12 +79,27 @@ public class PedidoController
 
         view.getDeleteButton().addActionListener(e -> deletePedido());
 
-        view.getAddLineButton().addActionListener(e ->
-                ((PedidoView.LineaTableModel) view.getLineasTable().getModel())
-                        .addLine(null, 1, null)
-        );
+        view.getAddLineButton().addActionListener(e -> {
+            if (!Application.getInstance().isConnected()) {
+                JOptionPane.showMessageDialog(getView().getMainPanel(),
+                        "Connect to database first",
+                        "Warning",
+                        JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+
+            ((PedidoView.LineaTableModel) view.getLineasTable().getModel())
+                    .addLine(null, 1, null);
+        });
 
         view.getRemoveLineButton().addActionListener(e -> {
+            if(!Application.getInstance().isConnected()) {
+                JOptionPane.showMessageDialog(getView().getMainPanel(),
+                        "Connect to database first",
+                        "Warning",
+                        JOptionPane.WARNING_MESSAGE);
+                return;
+            }
             int row = view.getLineasTable().getSelectedRow();
             if (row >= 0) {
                 ((PedidoView.LineaTableModel) view.getLineasTable().getModel())
@@ -122,6 +138,13 @@ public class PedidoController
     }
 
     private void createPedido() {
+        if (!Application.getInstance().isConnected()) {
+            JOptionPane.showMessageDialog(getView().getMainPanel(),
+                    "Connect to database first",
+                    "Warning",
+                    JOptionPane.WARNING_MESSAGE);
+            return;
+        }
 
         final PedidoView view = getView();
 
@@ -148,6 +171,13 @@ public class PedidoController
     }
 
     private void updatePedido() {
+        if (!Application.getInstance().isConnected()) {
+            JOptionPane.showMessageDialog(getView().getMainPanel(),
+                    "Connect to database first",
+                    "Warning",
+                    JOptionPane.WARNING_MESSAGE);
+            return;
+        }
 
         final PedidoView view = getView();
         final Pedido selected = view.getPedidoList().getSelectedValue();
@@ -180,6 +210,13 @@ public class PedidoController
     }
 
     private void deletePedido() {
+        if (!Application.getInstance().isConnected()) {
+            JOptionPane.showMessageDialog(getView().getMainPanel(),
+                    "Connect to database first",
+                    "Warning",
+                    JOptionPane.WARNING_MESSAGE);
+            return;
+        }
 
         final PedidoView view = getView();
         final Pedido selected = view.getPedidoList().getSelectedValue();
@@ -241,16 +278,22 @@ public class PedidoController
             Object cantObj = model.getValueAt(i, 1);
             if (cantObj instanceof Integer) cantidad = (Integer) cantObj;
             else {
-                try { cantidad = Integer.parseInt(String.valueOf(cantObj)); }
-                catch (Exception ignored) { cantidad = 1; }
+                try {
+                    cantidad = Integer.parseInt(String.valueOf(cantObj));
+                } catch (Exception ignored) {
+                    cantidad = 1;
+                }
             }
 
             java.math.BigDecimal precio = null;
             Object precioObj = model.getValueAt(i, 2);
             if (precioObj instanceof java.math.BigDecimal) precio = (java.math.BigDecimal) precioObj;
             else {
-                try { precio = new java.math.BigDecimal(String.valueOf(precioObj)); }
-                catch (Exception ignored) { precio = java.math.BigDecimal.ZERO; }
+                try {
+                    precio = new java.math.BigDecimal(String.valueOf(precioObj));
+                } catch (Exception ignored) {
+                    precio = java.math.BigDecimal.ZERO;
+                }
             }
 
             if (producto == null) continue;
@@ -267,7 +310,7 @@ public class PedidoController
         return result;
     }
 
-    private void clearForm() {
+    public void clearForm() {
 
         PedidoView view = getView();
 
@@ -298,5 +341,12 @@ public class PedidoController
         ((PedidoView.LineaTableModel)
                 view.getLineasTable().getModel())
                 .setLines(new java.util.ArrayList<>(pedido.getLineas()));
+    }
+
+    public void clearAll() {
+        clearForm();
+        getView().getClienteBox().removeAllItems();
+        getView().lineaTableModel.clear();
+        ((DefaultListModel<Pedido>)getView().getPedidoList().getModel()).clear();
     }
 }

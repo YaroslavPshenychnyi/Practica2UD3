@@ -1,6 +1,7 @@
 package src.gui.controllers;
 
 import org.hibernate.Session;
+import src.app.LineaPedido;
 import src.app.Producto;
 import src.app.Proveedor;
 import src.gui.Application;
@@ -11,6 +12,7 @@ import src.gui.forms.ProductoForm;
 
 import javax.swing.*;
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
 
@@ -70,7 +72,11 @@ public class ProductoController
         ProductoForm form = getView().get();
 
         form.getCreateButton().addActionListener(e -> {
-            if (!Application.getInstance().isConnected()) {
+            if(!Application.getInstance().isConnected()) {
+                JOptionPane.showMessageDialog(form.getMainPanel(),
+                        "Connect to database first",
+                        "Warning",
+                        JOptionPane.WARNING_MESSAGE);
                 return;
             }
             String name = form.getNameField().getText();
@@ -107,7 +113,11 @@ public class ProductoController
         });
 
         form.getDeleteButton().addActionListener(e -> {
-            if (!Application.getInstance().isConnected()) {
+            if(!Application.getInstance().isConnected()) {
+                JOptionPane.showMessageDialog(form.getMainPanel(),
+                        "Connect to database first",
+                        "Warning",
+                        JOptionPane.WARNING_MESSAGE);
                 return;
             }
             Producto selected = form.getList().getSelectedValue();
@@ -121,13 +131,26 @@ public class ProductoController
             }
 
             Application.getInstance().executeInTransaction(session -> {
+                Producto managed = session.find(Producto.class, selected.getId());
+                if (managed == null) return null;
 
-                Producto managed =
-                        session.get(Producto.class, selected.getId());
-
-                if (managed != null) {
-                    session.remove(managed);
+                if (managed.getLineas() != null) {
+                    for (LineaPedido lp : new ArrayList<>(managed.getLineas())) {
+                        if (lp.getPedido() != null) {
+                            lp.getPedido().getLineas().remove(lp);
+                        }
+                        lp.setProducto(null);
+                        session.remove(lp);
+                    }
+                    managed.getLineas().clear();
                 }
+
+                if (managed.getProveedor() != null && managed.getProveedor().getProductos() != null) {
+                    managed.getProveedor().getProductos().remove(managed);
+                }
+                managed.setProveedor(null);
+
+                session.remove(managed);
 
                 return null;
             });
@@ -138,7 +161,11 @@ public class ProductoController
         });
 
         form.getUpdateButton().addActionListener(e -> {
-            if (!Application.getInstance().isConnected()) {
+            if(!Application.getInstance().isConnected()) {
+                JOptionPane.showMessageDialog(form.getMainPanel(),
+                        "Connect to database first",
+                        "Warning",
+                        JOptionPane.WARNING_MESSAGE);
                 return;
             }
 
@@ -206,12 +233,18 @@ public class ProductoController
         });
     }
 
-    private void clearForm() {
+    public void clearForm() {
         ProductoForm form = getView().get();
         form.getNameField().setText("");
         form.getDeveloperField().setText("");
         form.getPriceField().setText("");
         form.getTypeBox().setSelectedIndex(0);
         form.getProveedorBox().setSelectedIndex(-1);
+    }
+
+    public void clearAll() {
+        clearForm();
+        listModel.clear();
+        getView().get().getProveedorBox().removeAllItems();
     }
 }

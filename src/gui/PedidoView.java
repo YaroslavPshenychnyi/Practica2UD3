@@ -25,7 +25,7 @@ public class PedidoView implements View {
     private JComboBox<Cliente> clienteBox;
 
     private JTable lineasTable;
-    private LineaTableModel lineaTableModel;
+    public LineaTableModel lineaTableModel;
 
     private List<Producto> productos = new ArrayList<>();
 

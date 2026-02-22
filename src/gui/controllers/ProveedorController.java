@@ -1,6 +1,8 @@
 package src.gui.controllers;
 
 import org.hibernate.Session;
+import src.app.LineaPedido;
+import src.app.Pedido;
 import src.app.Proveedor;
 import src.app.Producto;
 import src.gui.Application;
@@ -60,7 +62,6 @@ public class ProveedorController
         getView().get().getProductosList().setModel(productoModel);
     }
 
-    // Инициализация контроллера
     private void initController() {
         ProveedorForm form = getView().get();
 
@@ -75,8 +76,15 @@ public class ProveedorController
             }
         });
 
-        // CREATE
         form.getCreateButton().addActionListener(e -> {
+            if (!Application.getInstance().isConnected()) {
+                JOptionPane.showMessageDialog(form.getMainPanel(),
+                        "Connect to database first",
+                        "Warning",
+                        JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+
             String nombre = form.getNombre().getText();
             String email = form.getEmail().getText();
 
@@ -96,28 +104,65 @@ public class ProveedorController
         });
 
         form.getDeleteButton().addActionListener(e -> {
+            if(!Application.getInstance().isConnected()) {
+                JOptionPane.showMessageDialog(form.getMainPanel(),
+                        "Connect to database first",
+                        "Warning",
+                        JOptionPane.WARNING_MESSAGE);
+                return;
+            }
             Proveedor selected = (Proveedor) form.getProveedorList().getSelectedValue();
+
             if (selected == null) {
                 JOptionPane.showMessageDialog(form.getMainPanel(),
-                        "Select proveedor to delete",
+                        "Select proveedor",
                         "Warning",
                         JOptionPane.WARNING_MESSAGE);
                 return;
             }
 
             Application.getInstance().executeInTransaction(session -> {
+
                 Proveedor managed = session.get(Proveedor.class, selected.getId());
-                if (managed != null) session.remove(managed);
+
+                if (managed != null) {
+                    for (Producto p : new ArrayList<>(managed.getProductos())) {
+
+                        for (LineaPedido lp : new ArrayList<>(p.getLineas())) {
+                            if (lp.getPedido() != null) {
+                                lp.getPedido().getLineas().remove(lp);
+                                lp.setPedido(null);
+                            }
+                            session.remove(lp);
+                        }
+                        p.getLineas().clear();
+
+                        p.setProveedor(null);
+                        session.remove(p);
+                    }
+
+                    managed.getProductos().clear();
+
+                    session.remove(managed);
+                }
                 return null;
             });
 
             loadProveedores();
+            productoModel.clear();
             clearForm();
             MainController parent = (MainController) getParent();
             parent.refreshTables();
         });
 
         form.getUpdateButton().addActionListener(e -> {
+            if(!Application.getInstance().isConnected()) {
+                JOptionPane.showMessageDialog(form.getMainPanel(),
+                        "Connect to database first",
+                        "Warning",
+                        JOptionPane.WARNING_MESSAGE);
+                return;
+            }
             Proveedor selected = (Proveedor) form.getProveedorList().getSelectedValue();
             if (selected == null) {
                 JOptionPane.showMessageDialog(form.getMainPanel(),
@@ -146,11 +191,17 @@ public class ProveedorController
         });
     }
 
-    private void clearForm() {
+    public void clearForm() {
         ProveedorForm form = getView().get();
         form.getNombre().setText("");
         form.getEmail().setText("");
         form.getProveedorList().clearSelection();
         form.getProductosList().clearSelection();
+    }
+
+    public void clearAll() {
+        clearForm();
+        proveedorModel.clear();
+        productoModel.clear();
     }
 }

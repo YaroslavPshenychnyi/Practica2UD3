@@ -36,6 +36,10 @@ public class Producto {
             orphanRemoval = true)
     private List<LineaPedido> lineas = new ArrayList<>();
 
+    public List<LineaPedido> getLineas() {
+        return lineas;
+    }
+
     public Integer getId() {
         return id;
     }
