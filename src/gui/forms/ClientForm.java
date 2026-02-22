@@ -1,10 +1,6 @@
 package src.gui.forms;
 
-import com.github.lgooddatepicker.components.DatePicker;
-
 import javax.swing.*;
-import javax.swing.table.DefaultTableModel;
-import java.awt.*;
 
 public class ClientForm {
     private JPanel mainPanel;
@@ -12,25 +8,13 @@ public class ClientForm {
     private JTextField email;
     private JButton createButton;
     private JButton deleteButton;
-    private JTable table;
     private JCheckBox activo;
     private JComboBox tipo;
+    private JButton updateButton;
+    private JList listClientes;
 
     public ClientForm() {
-        table.setModel(new DefaultTableModel(
-                new Object[]{"ID", "Nombre", "Email", "Tipo", "Activo"}, 0
-        ) {
-            @Override
-            public boolean isCellEditable(int row, int column) {
-                return column != 0;
-            }
-
-
-        });
-
-        table.setPreferredScrollableViewportSize(new Dimension(600, 200));
-        table.setMinimumSize(new Dimension(600, 200));
-        table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        listClientes.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
     }
 
     public JPanel getMainPanel() {
@@ -53,8 +37,12 @@ public class ClientForm {
         return deleteButton;
     }
 
-    public JTable getTable() {
-        return table;
+    public JList getListClientes() {
+        return listClientes;
+    }
+
+    public JButton getUpdateButton() {
+        return updateButton;
     }
 
     public JCheckBox getActivo() {

@@ -9,60 +9,60 @@ import src.gui.WrappedView;
 import src.gui.forms.ClientForm;
 
 import javax.swing.*;
-import javax.swing.event.TableModelEvent;
-import javax.swing.event.TableModelListener;
-import javax.swing.table.DefaultTableModel;
-import javax.swing.table.TableModel;
+
 import java.util.List;
 import java.util.function.Function;
 
 public class ClientController
         extends Controller<WrappedModel<Application>, WrappedView<ClientForm>> {
 
+    private DefaultListModel<Cliente> listModel = new DefaultListModel<>();
+
     public ClientController(Controller<?, ?> parent,
                             WrappedModel<Application> model) {
         super(parent, model, new WrappedView<>(new ClientForm()));
         initController();
 
-        if (!Application.getInstance().isConnected()) {
-            return;
-        }
-        loadTable();
+        if (!Application.getInstance().isConnected()) return;
+
+        loadClientes();
     }
 
-
-    public void loadTable() {
+    public void loadClientes() {
         ClientForm form = getView().get();
-        DefaultTableModel tableModel =
-                (DefaultTableModel) form.getTable().getModel();
-        tableModel.setRowCount(0);
+        listModel.clear();
 
-        List<Cliente> clientes =
-                Application.getInstance().executeInTransaction((Function<Session, List<Cliente>>) session ->
-                        session.createQuery("from Cliente", Cliente.class)
-                                .list()
-                );
+        List<Cliente> clientes = Application.getInstance().executeInTransaction(
+                (Function<Session, List<Cliente>>) session ->
+                        session.createQuery("from Cliente", Cliente.class).list()
+        );
 
         for (Cliente c : clientes) {
-            tableModel.addRow(new Object[]{
-                    c.getId(),
-                    c.getNombre(),
-                    c.getEmail(),
-                    c.getTipo(),
-                    c.getActivo()
-            });
+            listModel.addElement(c);
         }
+
+        form.getListClientes().setModel(listModel);
     }
 
     public void initController() {
-
         ClientForm form = getView().get();
 
-        form.getCreateButton().addActionListener(e -> {
+        form.getListClientes().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting()) {
+                Cliente selected = (Cliente) form.getListClientes().getSelectedValue();
+                if (selected != null) {
+                    form.getNombre().setText(selected.getNombre());
+                    form.getEmail().setText(selected.getEmail());
+                    form.getTipo().setSelectedItem(selected.getTipo());
+                    form.getActivo().setSelected(selected.getActivo());
+                }
+            }
+        });
 
+        form.getCreateButton().addActionListener(e -> {
             String nombre = form.getNombre().getText();
             String email = form.getEmail().getText();
-            String tipo = form.getTipo().getSelectedItem().toString();
+            String tipo = (String) form.getTipo().getSelectedItem();
             boolean activo = form.getActivo().isSelected();
 
             Cliente cliente = new Cliente();
@@ -76,86 +76,73 @@ public class ClientController
                 return null;
             });
 
-            loadTable();
+            loadClientes();
+            clearForm();
             MainController parent = (MainController) getParent();
             parent.refreshTables();
         });
 
-        // DELETE
         form.getDeleteButton().addActionListener(e -> {
-
-            int row = form.getTable().getSelectedRow();
-
-            if (row < 0) {
+            Cliente selected = (Cliente) form.getListClientes().getSelectedValue();
+            if (selected == null) {
                 JOptionPane.showMessageDialog(form.getMainPanel(),
-                        "Choose client for delete",
+                        "Select client to delete",
                         "Warning",
                         JOptionPane.WARNING_MESSAGE);
                 return;
             }
 
-            int id = (int) form.getTable().getValueAt(row, 0);
-
             Application.getInstance().executeInTransaction(session -> {
-                Cliente cliente = session.get(Cliente.class, id);
-                if (cliente != null) {
-                    session.remove(cliente);
-                }
+                Cliente managed = session.get(Cliente.class, selected.getId());
+                if (managed != null) session.remove(managed);
                 return null;
             });
 
-            loadTable();
+            loadClientes();
+            clearForm();
             MainController parent = (MainController) getParent();
             parent.refreshTables();
         });
 
-        TableModel model = form.getTable().getModel();
-
-        model.addTableModelListener(new TableModelListener() {
-
-            @Override
-            public void tableChanged(TableModelEvent e) {
-
-                if (e.getType() != TableModelEvent.UPDATE) return;
-
-                int row = e.getFirstRow();
-                int column = e.getColumn();
-
-                if (row < 0 || column < 0) return;
-
-                int id = (int) model.getValueAt(row, 0);
-
-                Application.getInstance().executeInTransaction(session -> {
-
-                    Cliente cliente =
-                            session.get(Cliente.class, id);
-
-                    if (cliente == null) return null;
-
-                    Object value = model.getValueAt(row, column);
-
-                    switch (column) {
-                        case 1:
-                            cliente.setNombre((String) value);
-                            break;
-                        case 2:
-                            cliente.setEmail((String) value);
-                            break;
-                        case 3:
-                            cliente.setTipo((String) value);
-                        case 4:
-                            cliente.setActivo(
-                                    Boolean.parseBoolean(value.toString())
-                            );
-                            break;
-                    }
-
-                    session.merge(cliente);
-                    return null;
-                });
-                MainController parent = (MainController) getParent();
-                parent.refreshTables();
+        form.getUpdateButton().addActionListener(e -> {
+            Cliente selected = (Cliente) form.getListClientes().getSelectedValue();
+            if (selected == null) {
+                JOptionPane.showMessageDialog(form.getMainPanel(),
+                        "Select client to update",
+                        "Warning",
+                        JOptionPane.WARNING_MESSAGE);
+                return;
             }
+
+            String nombre = form.getNombre().getText();
+            String email = form.getEmail().getText();
+            String tipo = (String) form.getTipo().getSelectedItem();
+            boolean activo = form.getActivo().isSelected();
+
+            Application.getInstance().executeInTransaction(session -> {
+                Cliente managed = session.get(Cliente.class, selected.getId());
+                if (managed != null) {
+                    managed.setNombre(nombre);
+                    managed.setEmail(email);
+                    managed.setTipo(tipo);
+                    managed.setActivo(activo);
+                }
+                return null;
+            });
+
+            loadClientes();
+            clearForm();
+            MainController parent = (MainController) getParent();
+            parent.refreshTables();
         });
+    }
+
+    private void clearForm() {
+        ClientForm form = getView().get();
+        form.getNombre().setText("");
+        form.getEmail().setText("");
+        form.getTipo().setSelectedIndex(0);
+        form.getActivo().setSelected(false);
+        form.getListClientes().clearSelection();
     }
 }

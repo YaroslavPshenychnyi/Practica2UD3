@@ -182,6 +182,9 @@ public class PedidoView implements View {
         }
 
         public void setValueAt(Object aValue, int rowIndex, int columnIndex) {
+            if (rowIndex < 0 || rowIndex >= data.size()) {
+                return;
+            }
 
             LineaPedido lp = data.get(rowIndex);
 

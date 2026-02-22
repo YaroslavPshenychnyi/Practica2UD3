@@ -2,6 +2,7 @@ package src.app;
 
 import javax.persistence.*;
 import java.math.BigDecimal;
+import java.util.Objects;
 
 @Entity
 @Table(name = "linea_pedido")
@@ -11,7 +12,7 @@ public class LineaPedido {
     @Column(name = "id", nullable = false)
     private Integer id;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @ManyToOne(fetch = FetchType.EAGER, optional = false)
     @JoinColumn(name = "pedido_id", nullable = false)
     private Pedido pedido;
 
@@ -65,4 +66,25 @@ public class LineaPedido {
         this.precio = precio;
     }
 
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass()) return false;
+        LineaPedido that = (LineaPedido) o;
+        return Objects.equals(pedido, that.pedido) && Objects.equals(producto, that.producto) && Objects.equals(cantidad, that.cantidad) && Objects.equals(precio, that.precio);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(pedido, producto, cantidad, precio);
+    }
+
+    @Override
+    public String toString() {
+        return "LineaPedido{" +
+                "pedido=" + pedido +
+                ", producto=" + producto +
+                ", cantidad=" + cantidad +
+                ", precio=" + precio +
+                '}';
+    }
 }

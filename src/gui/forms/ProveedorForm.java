@@ -10,8 +10,8 @@ public class ProveedorForm {
     private JButton createButton;
     private JButton deleteButton;
     private JList proveedorList;
-    private JButton deleteProductoButton;
     private JList productosList;
+    private JButton updateButton;
 
 
     public ProveedorForm() {
@@ -43,12 +43,12 @@ public class ProveedorForm {
         return proveedorList;
     }
 
-    public JButton getDeleteProductoButton() {
-        return deleteProductoButton;
-    }
-
     public JList getProductosList() {
         return productosList;
+    }
+
+    public JButton getUpdateButton() {
+        return updateButton;
     }
 }
 

@@ -2,6 +2,9 @@ package src.app;
 
 import javax.persistence.*;
 import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
 
 @Entity
 @Table(name = "producto")
@@ -24,9 +27,14 @@ public class Producto {
     @Column(name = "price", precision = 10, scale = 2)
     private BigDecimal price;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "proveedor_id")
     private Proveedor proveedor;
+
+    @OneToMany(mappedBy = "producto",
+            cascade = CascadeType.ALL,
+            orphanRemoval = true)
+    private List<LineaPedido> lineas = new ArrayList<>();
 
     public Integer getId() {
         return id;
@@ -76,4 +84,26 @@ public class Producto {
         this.proveedor = proveedor;
     }
 
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass()) return false;
+        Producto producto = (Producto) o;
+        return Objects.equals(productName, producto.productName) && Objects.equals(developer, producto.developer) && Objects.equals(productType, producto.productType) && Objects.equals(price, producto.price);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(productName, developer, productType, price);
+    }
+
+    @Override
+    public String toString() {
+        return "Producto{" +
+                "productName='" + productName + '\'' +
+                ", developer='" + developer + '\'' +
+                ", productType='" + productType + '\'' +
+                ", price=" + price +
+                ", proveedor=" + proveedor +
+                '}';
+    }
 }

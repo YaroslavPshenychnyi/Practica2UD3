@@ -2,6 +2,7 @@ package src.app;
 
 import javax.persistence.*;
 import java.util.LinkedHashSet;
+import java.util.Objects;
 import java.util.Set;
 
 @Entity
@@ -18,7 +19,7 @@ public class Proveedor {
     @Column(name = "email", length = 100)
     private String email;
 
-    @OneToMany(mappedBy = "proveedor")
+    @OneToMany(mappedBy = "proveedor", fetch = FetchType.EAGER)
     private Set<Producto> productos = new LinkedHashSet<>();
 
     public Integer getId() {
@@ -53,4 +54,23 @@ public class Proveedor {
         this.productos = productos;
     }
 
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass()) return false;
+        Proveedor proveedor = (Proveedor) o;
+        return Objects.equals(nombre, proveedor.nombre) && Objects.equals(email, proveedor.email);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(nombre, email);
+    }
+
+    @Override
+    public String toString() {
+        return "Proveedor{" +
+                "nombre='" + nombre + '\'' +
+                ", email='" + email + '\'' +
+                '}';
+    }
 }

@@ -70,7 +70,9 @@ public class ProductoController
         ProductoForm form = getView().get();
 
         form.getCreateButton().addActionListener(e -> {
-
+            if (!Application.getInstance().isConnected()) {
+                return;
+            }
             String name = form.getNameField().getText();
             String developer = form.getDeveloperField().getText();
             String type = form.getTypeBox().getSelectedItem().toString();
@@ -105,7 +107,9 @@ public class ProductoController
         });
 
         form.getDeleteButton().addActionListener(e -> {
-
+            if (!Application.getInstance().isConnected()) {
+                return;
+            }
             Producto selected = form.getList().getSelectedValue();
 
             if (selected == null) {
@@ -131,6 +135,74 @@ public class ProductoController
             loadProductos();
             MainController parent = (MainController) getParent();
             parent.refreshTables();
+        });
+
+        form.getUpdateButton().addActionListener(e -> {
+            if (!Application.getInstance().isConnected()) {
+                return;
+            }
+
+            Producto selected = form.getList().getSelectedValue();
+
+            if (selected == null) {
+                JOptionPane.showMessageDialog(form.getMainPanel(),
+                        "Select product to update",
+                        "Warning",
+                        JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+
+            String name = form.getNameField().getText();
+            String developer = form.getDeveloperField().getText();
+            String type = form.getTypeBox().getSelectedItem().toString();
+            BigDecimal price;
+            try {
+                price = new BigDecimal(form.getPriceField().getText());
+            } catch (NumberFormatException ex) {
+                JOptionPane.showMessageDialog(form.getMainPanel(),
+                        "Invalid price",
+                        "Error",
+                        JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+            Proveedor proveedor = (Proveedor) form.getProveedorBox().getSelectedItem();
+            if (proveedor == null) {
+                JOptionPane.showMessageDialog(form.getMainPanel(),
+                        "Select proveedor",
+                        "Warning",
+                        JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+
+            Application.getInstance().executeInTransaction(session -> {
+                Producto managed = session.get(Producto.class, selected.getId());
+                if (managed != null) {
+                    managed.setProductName(name);
+                    managed.setDeveloper(developer);
+                    managed.setProductType(type);
+                    managed.setPrice(price);
+                    managed.setProveedor(proveedor);
+                }
+                return null;
+            });
+
+            loadProductos();
+            clearForm();
+            MainController parent = (MainController) getParent();
+            parent.refreshTables();
+        });
+
+        form.getList().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting()) {
+                Producto selected = form.getList().getSelectedValue();
+                if (selected != null) {
+                    form.getNameField().setText(selected.getProductName());
+                    form.getDeveloperField().setText(selected.getDeveloper());
+                    form.getPriceField().setText(selected.getPrice().toString());
+                    form.getTypeBox().setSelectedItem(selected.getProductType());
+                    form.getProveedorBox().setSelectedItem(selected.getProveedor());
+                }
+            }
         });
     }
 

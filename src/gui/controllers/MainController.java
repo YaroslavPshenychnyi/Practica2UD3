@@ -48,7 +48,7 @@ public class MainController extends Controller<WrappedModel<Application>, Wrappe
     }
 
     public void refreshTables() {
-        cc.loadTable();
+        cc.loadClientes();
         pc.loadProductos();
         pc.loadProveedores();
         prc.loadProveedores();

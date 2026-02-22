@@ -78,6 +78,8 @@
             <rowspec value="center:d:noGrow"/>
             <rowspec value="top:3dlu:noGrow"/>
             <rowspec value="center:max(d;4px):noGrow"/>
+            <rowspec value="top:3dlu:noGrow"/>
+            <rowspec value="center:max(d;4px):noGrow"/>
             <colspec value="fill:d:grow"/>
             <constraints>
               <grid row="8" column="0" row-span="1" col-span="1" vsize-policy="3" hsize-policy="3" anchor="0" fill="0" indent="0" use-parent-layout="false"/>
@@ -97,11 +99,20 @@
               </component>
               <component id="82fae" class="javax.swing.JButton" binding="deleteButton">
                 <constraints>
-                  <grid row="2" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="3" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
+                  <grid row="4" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="3" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
                   <forms/>
                 </constraints>
                 <properties>
                   <text value="Delete"/>
+                </properties>
+              </component>
+              <component id="72eb5" class="javax.swing.JButton" binding="updateButton" default-binding="true">
+                <constraints>
+                  <grid row="2" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="3" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
+                  <forms/>
+                </constraints>
+                <properties>
+                  <text value="Update"/>
                 </properties>
               </component>
             </children>
@@ -114,7 +125,7 @@
             <properties/>
             <border type="none"/>
             <children>
-              <component id="5aa05" class="javax.swing.JTable" binding="table">
+              <component id="fb3cb" class="javax.swing.JList" binding="listClientes">
                 <constraints/>
                 <properties/>
               </component>

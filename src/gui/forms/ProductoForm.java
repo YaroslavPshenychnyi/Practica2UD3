@@ -4,6 +4,7 @@ import src.app.Producto;
 import src.app.Proveedor;
 
 import javax.swing.*;
+import java.awt.*;
 
 public class ProductoForm {
     private JPanel mainPanel;
@@ -15,6 +16,7 @@ public class ProductoForm {
     private JButton createButton;
     private JButton deleteButton;
     private JList<Producto> list;
+    private JButton updateButton;
 
     public ProductoForm() {
         list.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
@@ -26,6 +28,10 @@ public class ProductoForm {
 
     public JTextField getNameField() {
         return nameField;
+    }
+
+    public JButton getUpdateButton() {
+        return updateButton;
     }
 
     public JTextField getDeveloperField() {

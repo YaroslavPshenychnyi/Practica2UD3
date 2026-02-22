@@ -2,6 +2,7 @@ package src.app;
 
 import javax.persistence.*;
 import java.util.LinkedHashSet;
+import java.util.Objects;
 import java.util.Set;
 
 @Entity
@@ -25,7 +26,7 @@ public class Cliente {
     @Column(name = "activo")
     private Boolean activo;
 
-    @OneToMany(mappedBy = "cliente")
+    @OneToMany(mappedBy = "cliente", fetch = FetchType.EAGER)
     private Set<Pedido> pedidos = new LinkedHashSet<>();
 
     public Integer getId() {
@@ -76,4 +77,25 @@ public class Cliente {
         this.pedidos = pedidos;
     }
 
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass()) return false;
+        Cliente cliente = (Cliente) o;
+        return Objects.equals(nombre, cliente.nombre) && Objects.equals(email, cliente.email) && Objects.equals(tipo, cliente.tipo) && Objects.equals(activo, cliente.activo);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(nombre, email, tipo, activo);
+    }
+
+    @Override
+    public String toString() {
+        return "Cliente{" +
+                "nombre='" + nombre + '\'' +
+                ", email='" + email + '\'' +
+                ", tipo='" + tipo + '\'' +
+                ", activo=" + activo +
+                '}';
+    }
 }
